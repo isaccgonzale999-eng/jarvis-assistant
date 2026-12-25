@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>J.A.R.V.I.S. — Prototype</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2b;--blue:#37bfff;--muted:#9bb0c5}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0%,#123252 0,#07111f 48%);color:#eaf6ff;font:16px system-ui,sans-serif;min-height:100vh}
+main{max-width:720px;margin:auto;padding:22px 16px 32px}
+header{text-align:center;padding:24px 0 18px}
+.kicker{letter-spacing:.28em;color:var(--blue);font-size:12px}
+h1{font-size:clamp(30px,8vw,48px);letter-spacing:.16em;margin:8px 0;text-shadow:0 0 20px #168bc9}
+.sub{color:var(--muted);font-size:14px}
+.orb-wrap{display:grid;place-items:center;padding:20px}
+.orb{width:142px;height:142px;border-radius:50%;border:2px solid #42c5ff;background:radial-gradient(circle,#16476a 0,#0a2138 58%,#07111f 70%);box-shadow:0 0 18px #168bc9, inset 0 0 22px #168bc9;display:grid;place-items:center;color:#dff7ff;font-size:42px}
+.status{text-align:center;color:var(--blue);font-size:13px;min-height:22px}
+.panel{background:#0b1928dd;border:1px solid #1b4564;border-radius:18px;padding:14px;margin-top:14px;box-shadow:0 10px 30px #0005}
+#chat{height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 12px;border-radius:14px;max-width:90%;white-space:pre-wrap;line-height:1.4}
+.jarvis{align-self:flex-start;background:#122b40;border:1px solid #1c587b}
+.user{align-self:flex-end;background:#123b57;border:1px solid #2378a5}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{min-width:0;flex:1;background:#07111f;color:white;border:1px solid #28516d;border-radius:12px;padding:13px;font-size:16px}
+button{border:1px solid #278fc2;background:#0e3854;color:#eaf8ff;border-radius:12px;padding:12px 14px;font-size:15px}
+button:active{transform:scale(.98)}
+button.primary{background:#087eb7}
+.note{color:var(--muted);font-size:12px;line-height:1.5}
+footer{text-align:center;color:#68839a;font-size:11px;padding:20px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="kicker">PERSONAL ASSISTANT PROTOTYPE</div>
+ <h1>J.A.R.V.I.S.</h1>
+ <div class="sub">Just A Rather Very Intelligent System</div>
+</header>
+<div class="orb-wrap"><div class="orb" aria-hidden="true">✧</div></div>
+<div class="status" id="status">SYSTEM ONLINE · LOCAL DEMO</div>
+<section class="panel">
+ <div id="chat" aria-live="polite">
+  <div class="msg jarvis">Hello. I'm JARVIS. This is our first prototype. I can respond to a few test commands. Next, we'll connect my brain to OpenAI.</div>
+ </div>
+ <div class="controls">
+  <input id="entry" placeholder="Type a message..." autocomplete="off">
+  <button class="primary" id="send">Send</button>
+ </div>
+ <div class="controls">
+  <button id="speak">🔊 Speak response</button>
+  <button id="listen">🎙️ Try voice</button>
+ </div>
+</section>
+<section class="panel">
+ <strong>What works in this first build</strong>
+ <p class="note">This is an offline starter screen. It can display messages, speak a response, and try your browser's speech recognition if supported. It is not connected to ChatGPT yet, and it cannot control texts or other apps yet.</p>
+ <p class="note">Security: never paste an OpenAI API key into this file or a public webpage. We'll connect it through a safer private service later.</p>
+</section>
+<footer>J.A.R.V.I.S. · BUILD 0.1 · YOUR PROJECT</footer>
+</main>
+<script>
+const chat=document.getElementById('chat'),entry=document.getElementById('entry'),statusEl=document.getElementById('status');
+let lastReply="Hello. I'm ready for the next step.";
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight}
+function reply(text){lastReply=text;add(text,'jarvis');statusEl.textContent='READY';}
+function send(){const value=entry.value.trim();if(!value)return;add(value,'user');entry.value='';
+ const q=value.toLowerCase();let answer;
+ if(q.includes('hello')||q.includes('hi')) answer="Hello. It's good to hear from you. I'm JARVIS, your prototype assistant.";
+ else if(q.includes('your name')) answer="My name is JARVIS: Just A Rather Very Intelligent System.";
+ else if(q.includes('time')) answer="I don't have permission to read your phone's clock in this offline demo yet.";
+ else if(q.includes('help')) answer="I can greet you and respond to a few test commands. Our next milestone is connecting me securely to OpenAI.";
+ else answer="I received your message. My OpenAI connection isn't installed yet, so I can't answer that intelligently just yet.";
+ reply(answer);
+}
+document.getElementById('send').addEventListener('click',send);
+entry.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.getElementById('speak').addEventListener('click',()=>{if(!('speechSynthesis'in window)){statusEl.textContent='SPEECH OUTPUT NOT SUPPORTED';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);u.rate=1;u.pitch=1;speechSynthesis.speak(u);statusEl.textContent='SPEAKING';u.onend=()=>statusEl.textContent='READY';});
+document.getElementById('listen').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.textContent='VOICE INPUT NOT SUPPORTED IN THIS BROWSER';return;}const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.onstart=()=>statusEl.textContent='LISTENING…';rec.onerror=()=>statusEl.textContent='VOICE INPUT ERROR · TRY TYPING';rec.onresult=e=>{entry.value=e.results[0][0].transcript;send()};rec.onend=()=>{if(statusEl.textContent==='LISTENING…')statusEl.textContent='READY'};rec.start();});
+</script>
+</body>
+</html>
